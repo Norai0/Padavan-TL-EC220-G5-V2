@@ -10,18 +10,15 @@
 
 - 🚀 Процессор: MT7620 @ 600MHz
 - 📶 Wi-Fi: 2.4ГГц (RT3092 v2.7) + 5ГГц (MT7612E v3.0)
-- 🌐 Поддержка IPv6 и IPSec
+- 🌐 Поддержка IPv6 (аппаратное ускорение включено по умолчанию)
 - 🔒 Dropbear SSH с оптимизированным кодом
-- 🔐 OpenVPN, WireGuard и EoIP туннели
-- 🛡️ HTTPS, SSL/TLS поддержка
-- 💾 ZRAM и SFE (ускорение NAT)
-- 📡 XUPNPD медиасервер
-- 🛜 Stubby прокси c поддержкой TLS 1.3
-- 🔄 SFTP сервер
-- 🌍 EAP-TTLS/PEAP аутентификация
-- 🛠️ Поддержка скриптов LUA
-- 🔧 IPSet и NFQWS утилиты
+- 🛡️ HTTPS, SSL/TLS поддержка (OpenSSL EC + 3.5)
+- 💾 SFE/аппаратный NAT (hw_nat_mode=4, максимум)
 - 🇷🇺 Русский интерфейс
+- 🧹 Сборка без VPN/IPSec, Stubby (DoT), zapret/NFQWS и IPSet —
+  используется только как обычный роутер; см. PR #1 для деталей
+- 🔧 UPnP и Green Ethernet отключены по умолчанию, UPnP/Telnet/WAN-SSH
+  и ответ на WAN-пинг тоже выключены из коробки (см. pre-build.sh)
 
 ## 🔄 Автоматические сборки
 
