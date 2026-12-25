@@ -1,14 +1,15 @@
 PADAVAN_REPO="https://gitlab.com/giwih/padavan-ng.git"
 PADAVAN_BRANCH="master"
-# Pinned instead of HEAD: a floating HEAD means every nightly cron
-# build silently pulls in whatever landed upstream that day, unreviewed,
-# straight into a router you expose to the internet. Pinning to a
-# known commit stops that drift; bump it deliberately when you want
-# to take an update. Current tip of master as of 2026-12-25 (short
-# hash from gitlab.com/hadzhioglu/padavan-ng/-/branches/active — full
-# hash not independently verified, this host is unreachable for a
-# direct clone/diff from here).
-PADAVAN_COMMIT="d4aae073"
+# Reverted to HEAD: an earlier attempt pinned this to a fixed commit
+# for supply-chain safety, but PADAVAN_TOOLCHAIN_URL below points at
+# "latest" — a moving target. Source and toolchain are meant to move
+# together here (padavan-ng's clear_tree.sh checks a toolchain/source
+# version match and fails the build otherwise — "Toolchain and uClibc
+# are updated! Please recompile toolchain."). Pinning only the source
+# broke that pairing. Proper pinning would need a toolchain archive
+# from the same point in time, which isn't available as a stable URL
+# here, so this is back to floating HEAD like upstream intends.
+PADAVAN_COMMIT="HEAD"
 PADAVAN_TOOLCHAIN_URL="https://gitlab.com/api/v4/projects/hadzhioglu%2Fpadavan-ng/packages/generic/toolchain/latest/toolchain.tzst"
 
 #PADAVAN_THEMES_REPO="https://gitlab.com/hadzhioglu/padavan-themes.git"

@@ -2,13 +2,14 @@ name: Build firmware
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 0 * * *'
   push:
     tags:
       - '*'
-  # Nightly cron removed: PADAVAN_COMMIT is now pinned (see variables),
-  # so an automatic daily rebuild would just reproduce the same image
-  # and burn CI minutes. Bump the commit and run workflow_dispatch (or
-  # push a tag) when you deliberately want a new build.
+  # Cron restored: PADAVAN_COMMIT is back to HEAD (see variables) — a
+  # prior commit pin broke the build because PADAVAN_TOOLCHAIN_URL
+  # tracks "latest" and the two must move together here.
 
 jobs:
   build:
