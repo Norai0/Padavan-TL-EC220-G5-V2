@@ -310,3 +310,22 @@ JS
 else
   echo "WARNING: highcharts_theme.js not found under padavan-ng/trunk/user/www — skipping chart theme, check upstream source layout changed"
 fi
+
+# --- Logo ---------------------------------------------------------------
+# Swap in a redesigned wordmark: same "PADAVAN" text and layout slot as
+# upstream (150x71, transparent PNG, drop-in replacement — no markup or
+# CSS changes needed), but the "V" is redrawn as a minimalist glyph with
+# concentric wifi-signal arcs nested inside it. Image copy only, found
+# defensively like the other patches above.
+LOGO_SRC="assets/padavan_logo.png"
+LOGO_DST=padavan-ng/trunk/user/www/n56u_ribbon_fixed/bootstrap/img/padavan_logo.png
+if [[ ! -f "$LOGO_DST" ]]; then
+  LOGO_DST=$(find padavan-ng/trunk/user/www -type f -name 'padavan_logo.png' 2>/dev/null | head -n1)
+fi
+
+if [[ -f "$LOGO_SRC" && -n "${LOGO_DST:-}" && -f "$LOGO_DST" ]]; then
+  cp "$LOGO_SRC" "$LOGO_DST"
+  echo "replaced $LOGO_DST with redesigned wifi-in-V logo"
+else
+  echo "WARNING: $LOGO_SRC or upstream padavan_logo.png not found — skipping logo swap, check paths"
+fi
