@@ -46,178 +46,201 @@ if [[ -n "${MAIN_CSS:-}" && -f "$MAIN_CSS" ]]; then
   else
     cat >> "$MAIN_CSS" <<'CSS'
 
-/* === dark-mode-override: Linux/open-source-style dark theme === */
+/* === dark-mode-override: liquid-glass theme ===
+   Token system:
+     bg-void     #0a0e13   base canvas
+     bg-glow-a   #1c6fb0   ambient blob, cool blue
+     bg-glow-b   #0e8a72   ambient blob, signal teal
+     glass       rgba(255,255,255,.055)   panel fill
+     glass-hi    rgba(255,255,255,.09)    panel fill, hovered/active
+     glass-line  rgba(255,255,255,.14)    panel border
+     ink         #eaf2f7   primary text
+     ink-dim     #93a6b2   secondary text
+     accent      #2ea6ec   interactive accent (brighter than old #1793d1)
+   Layout: fixed ambient gradient behind everything; content sits in
+   translucent, blurred panels so the glow reads through the blur.
+   === */
+
+html { background: #0a0e13; }
 body, body.body_iframe {
-  background-color: #181818 !important;
-  color: #d8d8d8;
+  background-color: transparent !important;
+  color: #eaf2f7;
+  position: relative;
 }
-::selection { background: #1793d1; color: #fff; }
-a { color: #4db8ff; }
-a:hover, a:focus { color: #1793d1; }
-h1, h2, h3, h4, h5, h6, legend { color: #e8e8e8; border-color: #333; }
-hr { border-top: 1px solid #000; border-bottom: 1px solid #333; }
-.muted, small, .help-block, .help-inline { color: #999 !important; }
+/* ambient light behind the glass — without this the blur has nothing
+   to diffuse and the panels just look grey */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 900px 650px at 12% -8%, rgba(28,111,176,0.38), transparent 60%),
+    radial-gradient(ellipse 800px 600px at 108% 18%, rgba(14,138,114,0.30), transparent 60%),
+    radial-gradient(ellipse 1000px 800px at 50% 115%, rgba(28,111,176,0.16), transparent 65%),
+    #0a0e13;
+}
+::selection { background: #2ea6ec; color: #fff; }
+a { color: #6cc4f2; }
+a:hover, a:focus { color: #2ea6ec; }
+h1, h2, h3, h4, h5, h6, legend { color: #f2f7fa; border-color: rgba(255,255,255,.12); }
+hr { border-top: 1px solid rgba(0,0,0,.4); border-bottom: 1px solid rgba(255,255,255,.08); }
+.muted, small, .help-block, .help-inline { color: #93a6b2 !important; }
 code, pre, kbd {
-  background-color: #1f1f1f;
-  color: #d8d8d8;
-  border-color: #333;
+  background-color: rgba(0,0,0,.35);
+  color: #d8e3ea;
+  border-color: rgba(255,255,255,.12);
 }
-
-/* panels / cards */
-.box, .well, .popup_bar_bg, .popup_bg {
-  background-color: #212121 !important;
-  color: #d8d8d8;
-  border-color: #000;
-}
-.box h2.box_head {
-  background-color: #262626;
-  border-color: #000;
-}
-.box.grad_colour_dark_blue h2.box_head { background-color: #145a86; }
-
-/* nav / sidebar — replace the light gradients with flat dark fills */
-.grad_grey, .bar_nav ul a, .side_nav ul a, .bar_nav ul, .side_nav ul, .drop_box {
-  background: #1d1d1d !important;
-  filter: none;
-  border-color: #000;
-}
-.grad_grey_reverse, .bar_nav ul li:hover > a, .side_nav ul li:hover > a, .side_nav ul li.active > a {
-  background: #1793d1 !important;
-  filter: none;
-  color: #fff;
-}
-.side_nav ul li a, .bar_nav ul li a { color: #c8c8c8; border-color: #000; }
-#footer { color: #999 !important; }
-
-/* tables */
-table, .table { color: #d8d8d8; }
-.table th, .table td { border-top-color: #333 !important; }
-.table-striped tbody tr:nth-child(odd) td, .table-striped tbody tr:nth-child(odd) th {
-  background-color: #1d1d1d;
-}
-.table th { background-color: #262626; }
-.table-bordered { border-color: #333 !important; }
-thead { background-color: #262626; }
-
-/* forms */
-input, select, textarea,
-input[type="text"], input[type="password"], input[type="number"] {
-  background-color: #1a1a1a !important;
-  color: #e0e0e0 !important;
-  border: 1px solid #3a3a3a !important;
-}
-input[readonly], textarea[readonly], input[disabled], select[disabled] {
-  background-color: #141414 !important;
-  color: #888 !important;
-}
-input:focus, select:focus, textarea:focus {
-  border-color: #1793d1 !important;
-  box-shadow: 0 0 0 2px rgba(23, 147, 209, 0.25) !important;
-}
-::placeholder { color: #777; }
-
-/* buttons: keep Bootstrap's shape, darken the chrome */
-.btn {
-  background-color: #262626;
-  background-image: none;
-  color: #d8d8d8;
-  border-color: #000;
-  text-shadow: none;
-}
-.btn:hover, .btn:focus { background-color: #333; color: #fff; }
-.btn-primary, .btn-info {
-  background-color: #1793d1;
-  background-image: none;
-  color: #fff;
-  border-color: #0f6ea3;
-}
-.btn-primary:hover, .btn-info:hover { background-color: #1480b8; }
-
-/* misc chrome */
-.modal, .popover, .dropdown-menu {
-  background-color: #212121;
-  color: #d8d8d8;
-  border-color: #000;
-}
-.modal-header, .modal-footer { border-color: #333; background-color: #1d1d1d; }
-.alert { background-color: #262626; color: #d8d8d8; border-color: #3a3a3a; }
-.alert-success { background-color: #16331f; border-color: #1e4a2b; color: #b6e6c1; }
-.alert-error, .alert-danger { background-color: #3a1818; border-color: #5a2424; color: #f0b6b6; }
-.alert-info { background-color: #11384a; border-color: #175a78; color: #b6e0f0; }
-.label, .badge { background-color: #3a3a3a; }
-.label-important, .badge-important { background-color: #a33; }
-.label-success, .badge-success { background-color: #1e7a3c; }
-.label-info, .badge-info { background-color: #1793d1; }
-#logo { filter: brightness(1.15) grayscale(0.15); }
-
-/* scrollbars (webkit) — cosmetic only, harmless where unsupported */
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: #181818; }
-::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 5px; }
-::-webkit-scrollbar-thumb:hover { background: #1793d1; }
-
-/* === "CRM dashboard" comfort pass: spacing, cards, bigger clearer controls === */
 body, .btn, input, select, textarea, .table {
   font-family: "Segoe UI", "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 }
 
-/* turn flat boxes into comfortable, separated cards */
-.box {
-  border-radius: 8px !important;
-  border: 1px solid #000;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+/* === glass panels === */
+.box, .well, .popup_bar_bg, .popup_bg {
+  background: rgba(255,255,255,.055) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  color: #eaf2f7;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.07);
   margin-bottom: 22px;
   padding-bottom: 4px;
+  overflow: hidden;
+}
+/* browsers without backdrop-filter (older/embedded webviews): solid
+   fallback so text stays readable instead of floating on a see-through box */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .box, .well, .popup_bar_bg, .popup_bg, .modal, .popover, .dropdown-menu {
+    background-color: #141a21 !important;
+  }
 }
 .box h2.box_head {
-  border-radius: 8px 8px 0 0 !important;
-  padding: 10px 16px !important;
+  background: rgba(255,255,255,.05);
+  border-bottom: 1px solid rgba(255,255,255,.1);
+  border-radius: 16px 16px 0 0 !important;
+  padding: 11px 18px !important;
   font-size: 14px;
-  letter-spacing: .02em;
-}
-.box .box_content, .box > div { padding: 14px 16px; }
-fieldset { margin-bottom: 14px; }
-legend { padding-bottom: 6px; margin-bottom: 14px; border-bottom: 1px solid #333; }
-
-/* more breathing room + clearer rows in tables (status pages, lists, ACLs) */
-.table { border-collapse: separate; border-spacing: 0; }
-.table th, .table td { padding: 8px 10px !important; }
-.table tbody tr:hover td { background-color: #262626 !important; }
-.table th { text-transform: uppercase; font-size: 11px; letter-spacing: .04em; color: #9fcbe3; }
-
-/* bigger, more obviously clickable buttons, consistent spacing between them */
-.btn {
-  padding: 7px 16px !important;
-  border-radius: 6px !important;
   font-weight: 600;
-  transition: background-color .12s ease, box-shadow .12s ease;
+  letter-spacing: .01em;
+}
+.box.grad_colour_dark_blue h2.box_head { background: rgba(46,166,236,.18); }
+.box.grad_colour_dark_blue { border-top: 2px solid #2ea6ec; }
+.box .box_content, .box > div { padding: 14px 18px; }
+fieldset { margin-bottom: 14px; }
+legend { padding-bottom: 6px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.1); }
+
+/* nav / sidebar — glass rail rather than a flat fill */
+.grad_grey, .bar_nav ul a, .side_nav ul a, .bar_nav ul, .side_nav ul, .drop_box {
+  background: rgba(255,255,255,.04) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  filter: none;
+  border-color: rgba(255,255,255,.1);
+}
+.grad_grey_reverse, .bar_nav ul li:hover > a, .side_nav ul li:hover > a, .side_nav ul li.active > a {
+  background: rgba(46,166,236,.28) !important;
+  filter: none;
+  color: #fff;
+}
+.side_nav ul li a, .bar_nav ul li a { color: #c3d2db; border-color: rgba(255,255,255,.08); padding: 9px 14px !important; }
+.side_nav ul li.active > a, .bar_nav ul li.active > a { border-left: 3px solid #2ea6ec; }
+#footer { color: #93a6b2 !important; }
+
+/* tables — calm rows, sentence-case headers (not shouting caps) */
+table, .table { color: #eaf2f7; border-collapse: separate; border-spacing: 0; }
+.table th, .table td { border-top-color: rgba(255,255,255,.08) !important; padding: 9px 10px !important; }
+.table-striped tbody tr:nth-child(odd) td, .table-striped tbody tr:nth-child(odd) th {
+  background-color: rgba(255,255,255,.03);
+}
+.table tbody tr:hover td { background-color: rgba(46,166,236,.09) !important; }
+.table th {
+  background: rgba(255,255,255,.05);
+  font-size: 12px;
+  letter-spacing: .01em;
+  color: #9fcbe3;
+  font-weight: 600;
+}
+.table-bordered { border-color: rgba(255,255,255,.1) !important; }
+thead { background: rgba(255,255,255,.05); }
+
+/* forms — pill fields, clear focus ring */
+input, select, textarea,
+input[type="text"], input[type="password"], input[type="number"] {
+  background-color: rgba(0,0,0,.28) !important;
+  color: #eaf2f7 !important;
+  border: 1px solid rgba(255,255,255,.16) !important;
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  min-height: 32px;
+}
+input[readonly], textarea[readonly], input[disabled], select[disabled] {
+  background-color: rgba(0,0,0,.18) !important;
+  color: #7a8a95 !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #2ea6ec !important;
+  box-shadow: 0 0 0 3px rgba(46,166,236,.22) !important;
+}
+::placeholder { color: #6d808c; }
+label { color: #c3d2db; margin-bottom: 4px; }
+
+/* buttons — pill-shaped, glassy chrome with a bright accent for primary actions */
+.btn {
+  background: rgba(255,255,255,.07);
+  background-image: none;
+  color: #eaf2f7;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 999px !important;
+  padding: 7px 18px !important;
+  font-weight: 600;
+  text-shadow: none;
+  transition: background-color .12s ease, box-shadow .12s ease, transform .08s ease;
 }
 .btn + .btn { margin-left: 8px; }
-.btn:active { box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
-.btn-primary, .btn-info { box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.btn:hover, .btn:focus { background: rgba(255,255,255,.13); color: #fff; }
+.btn:active { transform: scale(.97); }
+.btn-primary, .btn-info {
+  background: linear-gradient(180deg, #3cb4f5, #2177b8);
+  background-image: linear-gradient(180deg, #3cb4f5, #2177b8);
+  color: #fff;
+  border-color: rgba(255,255,255,.2);
+  box-shadow: 0 3px 10px rgba(46,166,236,.35);
+}
+.btn-primary:hover, .btn-info:hover { background: linear-gradient(180deg, #4dbdf7, #2583c6); background-image: linear-gradient(180deg, #4dbdf7, #2583c6); }
 
-/* toggle switches: nudge the stock sprite toward the accent colour so
-   on/off reads clearly against the new dark background */
-div.main_itoggle label.itoggle {
-  filter: brightness(1.05) saturate(1.3);
+/* misc chrome */
+.modal, .popover, .dropdown-menu {
+  background: rgba(20,26,33,.72);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+  color: #eaf2f7;
+  border: 1px solid rgba(255,255,255,.14);
   border-radius: 14px;
 }
-div.main_itoggle label.ilabel { color: #c8c8c8; }
+.modal-header, .modal-footer { border-color: rgba(255,255,255,.1); background: transparent; }
+.alert { background: rgba(255,255,255,.06); color: #eaf2f7; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; }
+.alert-success { background: rgba(28,158,92,.16); border-color: rgba(28,158,92,.35); color: #b9ecc9; }
+.alert-error, .alert-danger { background: rgba(214,72,72,.16); border-color: rgba(214,72,72,.35); color: #f5c2c2; }
+.alert-info { background: rgba(46,166,236,.14); border-color: rgba(46,166,236,.32); color: #bfe6fb; }
+.label, .badge { background-color: rgba(255,255,255,.12); border-radius: 999px; }
+.label-important, .badge-important { background-color: #c23f3f; }
+.label-success, .badge-success { background-color: #1e9e52; }
+.label-info, .badge-info { background-color: #2ea6ec; }
+#logo { filter: brightness(1.1) saturate(1.05); }
 
-/* inputs/selects: a touch taller, easier to hit, with a visible label gap */
-input[type="text"], input[type="password"], input[type="number"], select {
-  padding: 5px 8px !important;
-  min-height: 30px;
+/* toggle switches: brighten to read clearly against glass */
+div.main_itoggle label.itoggle {
+  filter: brightness(1.08) saturate(1.3);
+  border-radius: 14px;
 }
-label { color: #c8c8c8; margin-bottom: 4px; }
+div.main_itoggle label.ilabel { color: #c3d2db; }
 
-/* sidebar: a bit more padding per item so the menu doesn't feel cramped */
-.side_nav ul li a, .bar_nav ul li a { padding: 8px 14px !important; }
-.side_nav ul li.active > a, .bar_nav ul li.active > a { border-left: 3px solid #1793d1; }
-
-/* dashboard summary widgets reuse .box already; give them a slightly
-   accented top border so at-a-glance stats stand out like KPI cards */
-.box.grad_colour_dark_blue { border-top: 3px solid #1793d1; }
+/* scrollbars (webkit) — cosmetic only, harmless where unsupported */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #2ea6ec; }
 /* === end dark-mode-override === */
 CSS
     echo "appended dark theme overrides to $MAIN_CSS"
@@ -240,67 +263,69 @@ fi
 
 if [[ -n "${HC_THEME:-}" && -f "$HC_THEME" ]]; then
   cat > "$HC_THEME" <<'JS'
-/* Dark, dashboard-style Highcharts theme (replaces stock light theme). */
+/* Liquid-glass Highcharts theme: translucent chart/plot/tooltip surfaces
+   so charts read as part of the glass panel they sit in, not a separate
+   solid box dropped on top of it. */
 Highcharts.theme = {
-    colors: ['#1793d1', '#50b432', '#ed561b', '#e5c100', '#24cbe5', '#9b6ad6', '#ff9655', '#6af9c4'],
+    colors: ['#2ea6ec', '#2fd19d', '#e5c100', '#ed561b', '#9b6ad6', '#6af9c4', '#ff9655', '#e24d9b'],
     chart: {
-        backgroundColor: '#1d1d1d',
-        borderRadius: 8,
+        backgroundColor: 'transparent',
+        borderRadius: 12,
         borderWidth: 0,
-        plotBackgroundColor: '#212121',
+        plotBackgroundColor: 'rgba(255,255,255,0.03)',
         plotBorderWidth: 0,
         plotShadow: false,
         style: { fontFamily: '"Segoe UI", "Helvetica Neue", Arial, sans-serif' }
     },
-    title: { style: { color: '#e8e8e8', fontWeight: 'bold', fontSize: '16px' } },
-    subtitle: { style: { color: '#999', fontWeight: 'bold', fontSize: '12px' } },
+    title: { style: { color: '#f2f7fa', fontWeight: '600', fontSize: '16px' } },
+    subtitle: { style: { color: '#93a6b2', fontWeight: 'normal', fontSize: '12px' } },
     xAxis: {
         gridLineWidth: 0,
         lineWidth: 1,
-        lineColor: '#3a3a3a',
+        lineColor: 'rgba(255,255,255,0.14)',
         tickWidth: 1,
         tickLength: 4,
-        tickColor: '#3a3a3a',
-        labels: { style: { color: '#a0a0a0', fontSize: '11px' } },
-        title: { style: { color: '#9fcbe3', fontWeight: 'bold', fontSize: '12px' } }
+        tickColor: 'rgba(255,255,255,0.14)',
+        labels: { style: { color: '#9fb3bf', fontSize: '11px' } },
+        title: { style: { color: '#9fcbe3', fontWeight: '600', fontSize: '12px' } }
     },
     yAxis: {
         gridLineWidth: 1,
-        gridLineColor: '#2a2a2a',
+        gridLineColor: 'rgba(255,255,255,0.08)',
         minorGridLineWidth: 0,
         lineWidth: 0,
         tickWidth: 0,
-        labels: { style: { color: '#a0a0a0', fontSize: '11px' } },
-        title: { style: { color: '#9fcbe3', fontWeight: 'bold', fontSize: '12px' } }
+        labels: { style: { color: '#9fb3bf', fontSize: '11px' } },
+        title: { style: { color: '#9fcbe3', fontWeight: '600', fontSize: '12px' } }
     },
     plotOptions: {
         series: { shadow: false, animation: { duration: 400 } },
         area: {
-            fillOpacity: 0.25,
+            fillOpacity: 0.22,
             lineWidth: 2,
             marker: { enabled: false }
         },
         line: { lineWidth: 2, marker: { enabled: false } },
-        column: { borderWidth: 0 }
+        column: { borderWidth: 0, borderRadius: 3 }
     },
     tooltip: {
-        backgroundColor: 'rgba(33, 33, 33, 0.95)',
-        borderColor: '#1793d1',
+        backgroundColor: 'rgba(16, 21, 27, 0.82)',
+        borderColor: 'rgba(46,166,236,0.45)',
         borderWidth: 1,
-        borderRadius: 4,
-        style: { color: '#e8e8e8' },
+        borderRadius: 10,
+        style: { color: '#eaf2f7' },
         shadow: false
     },
     legend: {
         backgroundColor: 'transparent',
         borderWidth: 0,
-        itemStyle: { color: '#c8c8c8', fontWeight: 'normal', fontSize: '12px' },
+        itemStyle: { color: '#c3d2db', fontWeight: 'normal', fontSize: '12px' },
         itemHoverStyle: { color: '#fff' },
-        itemHiddenStyle: { color: '#555' }
+        itemHiddenStyle: { color: '#566069' }
     },
     navigator: { margin: 10 },
-    labels: { style: { color: '#9fb' } },
-    credits: { style: { color: '#444' } }
+    labels: { style: { color: '#9fb3bf' } },
+    credits: { style: { color: '#4a5660' } }
 };
 
 // Apply the theme
