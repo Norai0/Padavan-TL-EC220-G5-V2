@@ -8,6 +8,21 @@
 # succeeds — check this step's log for "WARNING: pattern ... not
 # found" and verify the setting by hand in the web UI after flashing.
 set -u
+
+# Shared lookup used by every patch step below: prefer the known path,
+# fall back to a search by filename if upstream ever moves it (theme
+# reorg, directory rename, etc.) so one moved file doesn't take every
+# later step down with it — each step still checks its own result and
+# warns+skips on its own if even the fallback comes up empty.
+locate_file() {
+  local primary="$1" name="$2"
+  if [[ -f "$primary" ]]; then
+    printf '%s\n' "$primary"
+  else
+    find padavan-ng/trunk/user/www -type f -name "$name" 2>/dev/null | head -n1
+  fi
+}
+
 DEFAULTS=padavan-ng/trunk/user/shared/defaults.c
 
 patch_default() {
@@ -35,10 +50,7 @@ fi
 # of breaking markup). Pure CSS, additive only, cascade does the rest.
 # Idempotent: skipped if the marker is already present (re-runs, or
 # upstream already shipping it) or if the file isn't where expected.
-MAIN_CSS=padavan-ng/trunk/user/www/n56u_ribbon_fixed/bootstrap/css/main.css
-if [[ ! -f "$MAIN_CSS" ]]; then
-  MAIN_CSS=$(find padavan-ng/trunk/user/www -type f -path '*/bootstrap/css/main.css' 2>/dev/null | head -n1)
-fi
+MAIN_CSS=$(locate_file padavan-ng/trunk/user/www/n56u_ribbon_fixed/bootstrap/css/main.css main.css)
 
 if [[ -n "${MAIN_CSS:-}" && -f "$MAIN_CSS" ]]; then
   if grep -q "dark-mode-override" "$MAIN_CSS"; then
@@ -344,10 +356,7 @@ fi
 # (visual options, not chart logic), so it's safe to overwrite wholesale
 # rather than patch line-by-line — unlike defaults.c/main.css there's
 # no "existing content to preserve", the whole file IS the theme.
-HC_THEME=padavan-ng/trunk/user/www/n56u_ribbon_fixed/bootstrap/js/highcharts_theme.js
-if [[ ! -f "$HC_THEME" ]]; then
-  HC_THEME=$(find padavan-ng/trunk/user/www -type f -name 'highcharts_theme.js' 2>/dev/null | head -n1)
-fi
+HC_THEME=$(locate_file padavan-ng/trunk/user/www/n56u_ribbon_fixed/bootstrap/js/highcharts_theme.js highcharts_theme.js)
 
 if [[ -n "${HC_THEME:-}" && -f "$HC_THEME" ]]; then
   cat > "$HC_THEME" <<'JS'
@@ -431,10 +440,7 @@ fi
 # concentric wifi-signal arcs nested inside it. Image copy only, found
 # defensively like the other patches above.
 LOGO_SRC="assets/padavan_logo.png"
-LOGO_DST=padavan-ng/trunk/user/www/n56u_ribbon_fixed/bootstrap/img/padavan_logo.png
-if [[ ! -f "$LOGO_DST" ]]; then
-  LOGO_DST=$(find padavan-ng/trunk/user/www -type f -name 'padavan_logo.png' 2>/dev/null | head -n1)
-fi
+LOGO_DST=$(locate_file padavan-ng/trunk/user/www/n56u_ribbon_fixed/bootstrap/img/padavan_logo.png padavan_logo.png)
 
 if [[ -f "$LOGO_SRC" && -n "${LOGO_DST:-}" && -f "$LOGO_DST" ]]; then
   cp "$LOGO_SRC" "$LOGO_DST"
@@ -455,9 +461,10 @@ fi
 # add the help-badge/help-detail markup with real explanations for each
 # field) is a separate, larger job: see the project notes for status.
 HELP_JS_SRC="assets/help_engine.js"
+BOOTSTRAP_JS_DIR=$(find padavan-ng/trunk/user/www -type d -path '*/bootstrap/js' 2>/dev/null | head -n1)
 HELP_JS_DST=""
-if [[ -n "${HC_THEME:-}" && -f "$HC_THEME" ]]; then
-  HELP_JS_DST="$(dirname "$HC_THEME")/help_engine.js"
+if [[ -n "$BOOTSTRAP_JS_DIR" ]]; then
+  HELP_JS_DST="$BOOTSTRAP_JS_DIR/help_engine.js"
 fi
 if [[ -f "$HELP_JS_SRC" && -n "$HELP_JS_DST" ]]; then
   cp "$HELP_JS_SRC" "$HELP_JS_DST"
@@ -479,10 +486,7 @@ fi
 # data. CSS for it is appended to main.css separately below (own marker,
 # independent of the dark-mode-override block, so it still lands even on
 # a rebuild where that block is already present and skipped).
-STATE_JS=padavan-ng/trunk/user/www/n56u_ribbon_fixed/state.js
-if [[ ! -f "$STATE_JS" ]]; then
-  STATE_JS=$(find padavan-ng/trunk/user/www -type f -name 'state.js' 2>/dev/null | head -n1)
-fi
+STATE_JS=$(locate_file padavan-ng/trunk/user/www/n56u_ribbon_fixed/state.js state.js)
 
 if [[ -n "${STATE_JS:-}" && -f "$STATE_JS" ]]; then
   python3 - "$STATE_JS" <<'PY'
