@@ -150,8 +150,16 @@ legend { padding-bottom: 6px; margin-bottom: 14px; border-bottom: 1px solid rgba
 /* tables — calm rows, sentence-case headers (not shouting caps) */
 table, .table { color: #eaf2f7; border-collapse: separate; border-spacing: 0; }
 .table th, .table td { border-top-color: rgba(255,255,255,.08) !important; padding: 9px 10px !important; }
+/* Bootstrap's own rule stripes :nth-child(even) with a near-white
+   #f9f9f9 — override that exact selector (not :odd, which never
+   collided with it) or the stripe shows through as a glaring white
+   band. Go darker than the panel, not lighter, so it still reads as
+   "alternate row" on a dark glass surface. */
+.table-striped tbody tr:nth-child(even) td, .table-striped tbody tr:nth-child(even) th {
+  background-color: rgba(0,0,0,.22) !important;
+}
 .table-striped tbody tr:nth-child(odd) td, .table-striped tbody tr:nth-child(odd) th {
-  background-color: rgba(255,255,255,.03);
+  background-color: transparent;
 }
 .table tbody tr:hover td { background-color: rgba(46,166,236,.09) !important; }
 .table th {
@@ -229,12 +237,92 @@ label { color: #c3d2db; margin-bottom: 4px; }
 .label-info, .badge-info { background-color: #2ea6ec; }
 #logo { filter: brightness(1.1) saturate(1.05); }
 
-/* toggle switches: brighten to read clearly against glass */
+/* toggle switches: brighten to read clearly against glass, and give the
+   knob a quick settle animation instead of a hard snap */
 div.main_itoggle label.itoggle {
   filter: brightness(1.08) saturate(1.3);
   border-radius: 14px;
+  transition: filter .12s ease;
 }
+div.main_itoggle label.itoggle:active { filter: brightness(1.25) saturate(1.4); }
 div.main_itoggle label.ilabel { color: #c3d2db; }
+
+/* === micro-interactions: press/hover/focus feedback so controls feel
+   alive instead of static. Pure CSS, no JS dependency, safe on any page
+   that loads this stylesheet (every admin page already does). === */
+.btn, .side_nav ul li a, .bar_nav ul li a {
+  transition: background-color .12s ease, box-shadow .12s ease,
+              transform .08s ease, border-color .12s ease;
+}
+.box {
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.box:hover {
+  box-shadow: 0 10px 32px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.08);
+}
+a:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible,
+.side_nav ul li a:focus-visible, .bar_nav ul li a:focus-visible {
+  outline: 2px solid #2ea6ec;
+  outline-offset: 2px;
+}
+
+/* help badge: a small "what does this do" marker next to any option.
+   Hover/focus reveals the detail — works with zero JS anywhere this
+   stylesheet loads. A page may additionally include help_engine.js to
+   make the reveal persist on tap (touch devices have no hover). */
+.help-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.22);
+  color: #9fcbe3;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  cursor: help;
+  text-decoration: none;
+  vertical-align: middle;
+  transition: background-color .12s ease, color .12s ease, transform .08s ease;
+}
+.help-badge:hover, .help-badge:focus-visible, .help-badge.open {
+  background: #2ea6ec;
+  color: #fff;
+  transform: scale(1.08);
+}
+.help-detail {
+  display: none;
+  margin: 6px 0 12px;
+  padding: 9px 13px;
+  background: rgba(255,255,255,.05);
+  border-left: 3px solid #2ea6ec;
+  border-radius: 0 10px 10px 0;
+  color: #c3d2db;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.help-detail .help-rec { color: #7fe6c2; font-weight: 600; }
+/* no-JS fallback: reveal on hover/focus, for markup where the badge and
+   its detail panel are direct siblings */
+.help-badge:hover + .help-detail,
+.help-badge:focus-visible + .help-detail { display: block; }
+/* same, but for the more common case of badge nested in a label/row and
+   the detail placed after that row (modern browsers only — :has()) */
+.form-row:has(.help-badge:hover) + .help-detail,
+.form-row:has(.help-badge:focus-visible) + .help-detail,
+.toggle-row:has(.help-badge:hover) + .help-detail,
+.toggle-row:has(.help-badge:focus-visible) + .help-detail { display: block; }
+/* JS-enhanced state (help_engine.js, where a page includes it): tap-to-pin */
+.help-detail.open { display: block; animation: help-fade-in .15s ease; }
+@keyframes help-fade-in {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 /* scrollbars (webkit) — cosmetic only, harmless where unsupported */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -353,4 +441,161 @@ if [[ -f "$LOGO_SRC" && -n "${LOGO_DST:-}" && -f "$LOGO_DST" ]]; then
   echo "replaced $LOGO_DST with redesigned wifi-in-V logo"
 else
   echo "WARNING: $LOGO_SRC or upstream padavan_logo.png not found — skipping logo swap, check paths"
+fi
+
+# --- Help-badge engine (tap-to-pin for the CSS-only hover tooltips) ------
+# The .help-badge/.help-detail CSS above already works with zero JS: any
+# page using those classes gets a hover/focus reveal for free, because
+# every admin page already loads main.css. This script only upgrades that
+# to tap-to-pin for touch screens (which have no hover). It's dropped
+# next to highcharts_theme.js so it's ready to use, but — unlike the CSS,
+# which applies the moment a page uses the class names — a page must add
+# one <script src=".../help_engine.js"> tag to actually load it. Finding
+# and editing the individual .asp page templates to add that tag (and to
+# add the help-badge/help-detail markup with real explanations for each
+# field) is a separate, larger job: see the project notes for status.
+HELP_JS_SRC="assets/help_engine.js"
+HELP_JS_DST=""
+if [[ -n "${HC_THEME:-}" && -f "$HC_THEME" ]]; then
+  HELP_JS_DST="$(dirname "$HC_THEME")/help_engine.js"
+fi
+if [[ -f "$HELP_JS_SRC" && -n "$HELP_JS_DST" ]]; then
+  cp "$HELP_JS_SRC" "$HELP_JS_DST"
+  echo "placed $HELP_JS_DST (not yet referenced by any page — see notes)"
+else
+  echo "WARNING: $HELP_JS_SRC missing or no bootstrap/js dir found — skipping help engine"
+fi
+
+# --- Live CPU/RAM sparklines (real telemetry, not mockup sample data) ----
+# state.js already builds the top "system info" banner (#cpu_info /
+# #mem_info) and already polls /system_status_data.asp every 2s via the
+# firmware's own json_system_status() C hook (user/httpd/web_ex.c) — that
+# backend and polling loop are unmodified upstream behavior, already
+# running on every admin page today. This step only (a) wraps the two
+# existing status spans with an inline SVG sparkline placeholder in
+# show_banner()'s generated markup, and (b) extends showSystemInfo() to
+# keep a small rolling history per poll and redraw those paths — so the
+# line is real measured CPU-busy% / RAM-used% history, not illustrative
+# data. CSS for it is appended to main.css separately below (own marker,
+# independent of the dark-mode-override block, so it still lands even on
+# a rebuild where that block is already present and skipped).
+STATE_JS=padavan-ng/trunk/user/www/n56u_ribbon_fixed/state.js
+if [[ ! -f "$STATE_JS" ]]; then
+  STATE_JS=$(find padavan-ng/trunk/user/www -type f -name 'state.js' 2>/dev/null | head -n1)
+fi
+
+if [[ -n "${STATE_JS:-}" && -f "$STATE_JS" ]]; then
+  python3 - "$STATE_JS" <<'PY'
+import sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as f:
+    lines = f.readlines()
+
+if any("__sparkCpuHist" in l for l in lines):
+    print("live sparkline patch already present in state.js — skipping")
+    sys.exit(0)
+
+def find(sub):
+    for i, l in enumerate(lines):
+        if sub in l:
+            return i
+    return -1
+
+i_cpu = find('id="cpu_info"')
+i_mem = find('id="mem_info"')
+i_decl = find("function setSystemInfo(response){")
+i_memhtml = find('$j("#mem_info").html(')
+
+if -1 in (i_cpu, i_mem, i_decl, i_memhtml):
+    print("WARNING: sparkline anchors not found in state.js — skipping, check upstream source layout changed")
+    sys.exit(0)
+
+lines[i_cpu] = (
+    '\tbc += \'    <td><span class="spark-wrap"><svg class="spark-bg" viewBox="0 0 120 48" '
+    'preserveAspectRatio="none"><path id="cpu_spark_path" class="spark-line spark-line-cpu" '
+    'fill="none" d=""></path></svg><span id="cpu_info"> -- % </span></span></td>\\n\';\n'
+)
+lines[i_mem] = (
+    '\tbc += \'    <td><span class="spark-wrap"><svg class="spark-bg" viewBox="0 0 120 48" '
+    'preserveAspectRatio="none"><path id="mem_spark_path" class="spark-line spark-line-mem" '
+    'fill="none" d=""></path></svg><span id="mem_info"> -- MB / -- MB </span></span></td>\\n\';\n'
+)
+
+decl_block = (
+    "var __sparkCpuHist = [];\n"
+    "var __sparkMemHist = [];\n"
+    "var __SPARK_MAX = 30;\n"
+    "\n"
+    "function __sparkPush(hist, value){\n"
+    "\thist.push(value);\n"
+    "\tif (hist.length > __SPARK_MAX)\n"
+    "\t\thist.shift();\n"
+    "}\n"
+    "\n"
+    "function __sparkPath(hist){\n"
+    "\tif (hist.length < 2)\n"
+    "\t\treturn '';\n"
+    "\tvar w = 120, h = 44, pad = 2;\n"
+    "\tvar step = w / (__SPARK_MAX - 1);\n"
+    "\tvar offset = __SPARK_MAX - hist.length;\n"
+    "\tvar d = '';\n"
+    "\tfor (var i = 0; i < hist.length; i++){\n"
+    "\t\tvar x = (offset + i) * step;\n"
+    "\t\tvar v = Math.max(0, Math.min(100, hist[i]));\n"
+    "\t\tvar y = pad + (h - (v / 100 * h));\n"
+    "\t\td += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ',' + y.toFixed(1);\n"
+    "\t}\n"
+    "\treturn d;\n"
+    "}\n"
+    "\n"
+)
+lines[i_decl] = decl_block + lines[i_decl]
+
+lines[i_memhtml] = (
+    lines[i_memhtml]
+    + "\n"
+    + "\tvar __memUsedPct = sysinfo.ram.total ? (sysinfo.ram.used * 100 / sysinfo.ram.total) : 0;\n"
+    + "\t__sparkPush(__sparkCpuHist, cpu_now.busy);\n"
+    + "\t__sparkPush(__sparkMemHist, __memUsedPct);\n"
+    + '\tif ($("cpu_spark_path"))\n'
+    + '\t\t$("cpu_spark_path").setAttribute("d", __sparkPath(__sparkCpuHist));\n'
+    + '\tif ($("mem_spark_path"))\n'
+    + '\t\t$("mem_spark_path").setAttribute("d", __sparkPath(__sparkMemHist));\n'
+)
+
+with open(path, "w", encoding="utf-8") as f:
+    f.writelines(lines)
+print("patched " + path + " with live CPU/RAM sparkline history + redraw")
+PY
+else
+  echo "WARNING: state.js not found under padavan-ng/trunk/user/www — skipping live sparklines, check upstream source layout changed"
+fi
+
+if [[ -n "${MAIN_CSS:-}" && -f "$MAIN_CSS" ]]; then
+  if grep -q "main-info-spark" "$MAIN_CSS"; then
+    echo "sparkline CSS already present in $MAIN_CSS — skipping"
+  else
+    cat >> "$MAIN_CSS" <<'CSS'
+
+/* === main-info-spark: live CPU/RAM sparkline behind the existing
+   #cpu_info / #mem_info banner text (see state.js patch). Thin, faded
+   at both ends so it reads as a quiet backdrop, not a competing shape —
+   no fill, matches the liquid-glass accent colors above. === */
+.spark-wrap { position: relative; display: inline-block; padding: 2px 0; }
+.spark-wrap .spark-bg {
+  position: absolute; left: -4px; top: 50%; transform: translateY(-50%);
+  width: 124px; height: 44px; pointer-events: none; z-index: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.spark-wrap > span { position: relative; z-index: 1; }
+.spark-line { stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
+.spark-line-cpu { stroke: rgba(46,166,236,.4); }
+.spark-line-mem { stroke: rgba(47,209,157,.4); }
+/* === end main-info-spark === */
+CSS
+    echo "appended live-sparkline CSS to $MAIN_CSS"
+  fi
+else
+  echo "WARNING: main.css not found under padavan-ng/trunk/user/www — skipping sparkline CSS, check upstream source layout changed"
 fi
